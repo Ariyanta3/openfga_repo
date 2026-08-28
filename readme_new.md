@@ -18,8 +18,7 @@ Perform these steps on a machine with internet access. Use Python 3.12 or newer.
 From the repository root:
 
 ```powershell
-cd D:\OWNProject\OpenFGA_tutorial\openfga_repo
-cd fga_example
+cd D:\OWNProject\openfga_repo
 
 # Create or activate a packaging environment.
 py -3.12 -m venv .build-venv
@@ -27,7 +26,7 @@ py -3.12 -m venv .build-venv
 
 # Install the wheel builder and download all runtime dependencies.
 python -m pip install build
-python -m pip download -r requirements.txt -d wheelhouse
+python -m pip download -r requirements.txt -d wheelhouse --no-deps
 
 # Build the application wheel.
 python -m build --wheel
@@ -37,7 +36,7 @@ The bundle should now contain:
 
 ```text
 fga_example\dist\fga_example-0.1.0-py3-none-any.whl
-fga_example\wheelhouse\*.whl
+wheelhouse\*.whl
 ```
 
 Copy these items to the new system, together with the repository files:
@@ -69,7 +68,6 @@ Open PowerShell in the repository root on the new system:
 
 ```powershell
 cd D:\path\to\openfga_repo
-cd fga_example
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
@@ -78,10 +76,11 @@ If PowerShell blocks activation, activation is optional. The remaining commands 
 
 ## 5. Install completely offline
 
-Use `--no-index` to prevent pip from contacting PyPI. The `--find-links` directory must contain every dependency wheel downloaded in step 2.
+The root `requirements.txt` already disables PyPI and lists every wheel in `wheelhouse`. Run this command from the repository root:
 
 ```powershell
-python -m pip install --no-index --find-links .\wheelhouse .\dist\fga_example-0.1.0-py3-none-any.whl
+python -m pip install -r .\requirements.txt
+python -m pip install .\fga_example\dist\fga_example-0.1.0-py3-none-any.whl --no-deps
 ```
 
 If the wheel filename has a different version, use the actual filename shown by:
@@ -97,7 +96,7 @@ python -c "import asyncpg, openfga_sdk, redis; print('Python dependencies OK')"
 fga-example --version
 ```
 
-Important: use `pip install -r requirements.txt` when installing from a requirements file. Do not use `pip install .\requirements.txt`; without `-r`, pip interprets the file as a package path.
+Important: run `pip install -r requirements.txt` from the repository root. The bundled wheels target Windows CPython 3.12, so use Python 3.12 on Windows.
 
 ## 6. Configure environment variables
 
@@ -204,7 +203,8 @@ The CLI executable must match the target operating system and CPU architecture. 
 The package was installed into a different Python environment, or dependencies were not installed from the wheelhouse. Activate the correct environment and run:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install --no-index --find-links .\wheelhouse .\dist\fga_example-0.1.0-py3-none-any.whl
+.\.venv\Scripts\python.exe -m pip install -r .\requirements.txt
+.\.venv\Scripts\python.exe -m pip install .\fga_example\dist\fga_example-0.1.0-py3-none-any.whl --no-deps
 .\.venv\Scripts\python.exe -c "import asyncpg; print(asyncpg.__version__)"
 ```
 
