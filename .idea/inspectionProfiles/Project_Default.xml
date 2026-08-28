@@ -1,0 +1,38 @@
+<component name="InspectionProjectProfileManager">
+  <profile version="1.0">
+    <option name="myName" value="Project Default" />
+    <inspection_tool class="PyPackageRequirementsInspection" enabled="true" level="WARNING" enabled_by_default="true">
+      <option name="ignoredPackages">
+        <list>
+          <option value="billiard" />
+          <option value="botocore" />
+          <option value="certifi" />
+          <option value="click" />
+          <option value="dnspython" />
+          <option value="email-validator" />
+          <option value="httpx" />
+          <option value="idna" />
+          <option value="jmespath" />
+          <option value="kombu" />
+          <option value="platformdirs" />
+          <option value="prompt-toolkit" />
+          <option value="psycopg" />
+          <option value="psycopg-binary" />
+          <option value="pymongo" />
+          <option value="python-multipart" />
+          <option value="typing-extensions" />
+          <option value="typing-inspection" />
+          <option value="tzdata" />
+          <option value="wcwidth" />
+        </list>
+      </option>
+    </inspection_tool>
+    <inspection_tool class="PyStubPackagesAdvertiser" enabled="true" level="WARNING" enabled_by_default="true">
+      <option name="ignoredPackages">
+        <list>
+          <option value="celery" />
+        </list>
+      </option>
+    </inspection_tool>
+  </profile>
+</component>

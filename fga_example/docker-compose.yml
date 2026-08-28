@@ -1,0 +1,55 @@
+networks:
+  openfga:
+
+services:
+  migrate:
+    image: openfga/openfga:v1.9.5
+    container_name: migrate
+    command: migrate
+    user: nonroot
+    environment:
+      # - OPENFGA_DATASTORE_ENGINE=sqlite
+      # - OPENFGA_DATASTORE_URI=file:/home/nonroot/openfga.db
+      - OPENFGA_DATASTORE_ENGINE=postgres
+      - OPENFGA_DATASTORE_URI=postgres://postgres:postgres@host.docker.internal:5432/OPENFGAROLE_db?sslmode=disable
+    networks:
+      - openfga
+    # volumes:
+    #   - ./openfga.db:/home/nonroot/openfga.db
+
+  openfga:
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    image: openfga/openfga:latest
+    container_name: openfga
+    user: nonroot
+    environment:
+      # - OPENFGA_DATASTORE_ENGINE=sqlite
+      # - OPENFGA_DATASTORE_URI=file:/home/nonroot/openfga.db
+      - OPENFGA_DATASTORE_ENGINE=postgres
+      - OPENFGA_DATASTORE_URI=postgres://postgres:postgres@host.docker.internal:5432/OPENFGAROLE_db?sslmode=disable
+      - OPENFGA_LOG_FORMAT=json
+      - OPENFGA_PLAYGROUND_ENABLED=true
+      - OPENFGA_PLAYGROUND_ADDR=0.0.0.0:3000
+    command: run
+    networks:
+      - openfga
+    # volumes:
+    #   - ./openfga.db:/home/nonroot/openfga.db
+    ports:
+      # Needed for the http server
+      - "8080:8080"
+      # Needed for the grpc server (if used)
+      - "8081:8081"
+    expose:
+      - "3000"
+  playground:
+    image: nginx
+    restart: unless-stopped
+    ports:
+      - 3000:3000
+    volumes:
+      - ./default.conf:/etc/nginx/conf.d/default.conf
+    networks:
+      - openfga
