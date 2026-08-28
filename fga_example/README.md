@@ -1,5 +1,24 @@
 # FGA Example
 
+## Offline installation
+
+Build the wheel and download all Python wheels on a machine with internet access:
+
+```powershell
+cd fga_example
+.\.venv\Scripts\python.exe -m build --wheel
+.\.venv\Scripts\python.exe -m pip download -r requirements.txt -d wheelhouse
+```
+
+Copy `dist` and `wheelhouse` to the offline machine, then install without reaching PyPI:
+
+```powershell
+cd fga_example
+.\.venv\Scripts\python.exe -m pip install --no-index --find-links .\wheelhouse .\dist\fga_example-0.1.0-py3-none-any.whl
+```
+
+The initializer defaults to the checked-in JSON model, so the separate `fga` CLI is not needed for the normal setup path. Pass a `.fga` file only when you intentionally need DSL transformation; that requires the platform-specific `fga` executable.
+
 A Python project for OpenFGA (Fine Grained Authorization) tutorial.
 
 ## Description
