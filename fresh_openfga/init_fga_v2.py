@@ -1,6 +1,6 @@
 """
 scripts/fga_init.py
-python .\init_fga_v2.py --model versions\model_v3.fga
+
 First-time environment initialization for the OpenFGA authorization layer.
 
 Responsibilities (per architecture plan section 9):
@@ -76,16 +76,19 @@ CREATE TABLE IF NOT EXISTS openfga_model_versions (
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Initialize OpenFGA store + model + tracking state.")
+    parser = argparse.ArgumentParser(
+        description="Initialize OpenFGA store + model + tracking state.",
+        epilog="""\
+Example:
+  python fga_init.py --model versions\\model_v2.fga
+  python fga_init.py --model versions\\model_v2.fga --force
+""",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     parser.add_argument(
         "--model",
         default=str(Path(__file__).resolve().parent.parent / "fga_example" / "versions" / "model.fga"),
         help="Path to the .fga model file (default: fga_example/versions/model.fga)",
-    )
-    parser.add_argument(
-        "--git-commit",
-        default=None,
-        help="Git commit hash associated with this model file (optional)",
     )
     parser.add_argument(
         "--force",
@@ -227,7 +230,6 @@ async def record_model_in_postgres(
     version: str,
     model_id: str,
     model_file: str,
-    git_commit: str | None,
 ) -> None:
     conn = await asyncpg.connect(dsn=dsn)
     try:
@@ -244,20 +246,18 @@ async def record_model_in_postgres(
             await conn.execute(
                 """
                 INSERT INTO openfga_model_versions
-                    (store_id, version, model_id, model_file, git_commit, is_active)
-                VALUES ($1, $2, $3, $4, $5, TRUE)
+                    (store_id, version, model_id, model_file, is_active)
+                VALUES ($1, $2, $3, $4, TRUE)
                 ON CONFLICT (store_id, version)
                 DO UPDATE SET
                     model_id = EXCLUDED.model_id,
                     model_file = EXCLUDED.model_file,
-                    git_commit = EXCLUDED.git_commit,
                     is_active = TRUE
                 """,
                 store_id,
                 version,
                 model_id,
                 model_file,
-                git_commit,
             )
         print(f"Recorded model {model_id} (version {version}) as ACTIVE in PostgreSQL.")
     finally:
@@ -324,7 +324,6 @@ async def main() -> None:
                 version=version,
                 model_id=model_id,
                 model_file=str(model_path),
-                git_commit=args.git_commit,
             )
 
     await populate_redis(redis_url, store_id, model_id, ttl_seconds)
